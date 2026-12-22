@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# cp-new <platform>/<name>   e.g. cp-new codeforces/1A-Theatre_Square
+# Creates the file from template/template.cpp (does not overwrite).
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+[ $# -eq 1 ] || { echo "usage: cp-new <platform>/<name>" >&2; exit 2; }
+f="$root/${1%.cpp}.cpp"
+mkdir -p "$(dirname "$f")"
+[ -e "$f" ] && { echo "$f exists" >&2; exit 1; }
+cp "$root/template/template.cpp" "$f"
+echo "$f"

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# cp-test <file.cpp> [-s]
+# Compiles with C++17 + warnings + ASan/UBSan (-DLOCAL) and runs it:
+#   - against every <file>.N.in / <file>.N.out pair next to the source, if any
+#   - otherwise interactively on stdin
+# -s  skip sanitizers (faster, like the judge).
+set -euo pipefail
+src=${1:?usage: cp-test <file.cpp> [-s]}; shift || true
+san=(-fsanitize=address,undefined -fno-sanitize-recover=undefined -g)
+[ "${1:-}" = "-s" ] && san=()
+out=${TMPDIR:-/tmp}/cp-$(basename "${src%.cpp}")
+g++ -std=c++17 -O2 -Wall -Wextra -Wshadow -DLOCAL "${san[@]}" "$src" -o "$out"
+base=${src%.cpp}
+shopt -s nullglob
+ins=("$base".*.in)
+if [ ${#ins[@]} -eq 0 ]; then exec "$out"; fi
+fail=0
+for i in "${ins[@]}"; do
+  exp=${i%.in}.out
+  if diff -q <("$out" <"$i") "$exp" >/dev/null; then echo "OK   $i"; else echo "FAIL $i"; fail=1; fi
+done
+exit $fail

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# cp-stress <sol.cpp> <brute.cpp> <gen.cpp> [iterations]
+# gen reads the seed as argv[1] and prints a random test. Stops at the first difference
+# and leaves it in /tmp/cp-stress.in
+set -euo pipefail
+sol=$1 brute=$2 gen=$3 n=${4:-1000}
+d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+for p in sol:$sol brute:$brute gen:$gen; do g++ -std=c++17 -O2 -DLOCAL "${p#*:}" -o "$d/${p%%:*}"; done
+for ((i=1;i<=n;i++)); do
+  "$d/gen" "$i" >"$d/in"
+  "$d/sol" <"$d/in" >"$d/o1"; "$d/brute" <"$d/in" >"$d/o2"
+  if ! diff -q "$d/o1" "$d/o2" >/dev/null; then
+    cp "$d/in" /tmp/cp-stress.in; echo "DIFF at seed $i, input saved in /tmp/cp-stress.in"; cat "$d/in"; exit 1
+  fi
+done
+echo "ok $n tests"

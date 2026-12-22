@@ -1,0 +1,7 @@
+*.o
+*.out.bin
+a.out
+*.exe
+.cache/
+compile_commands.json
+.direnv/
