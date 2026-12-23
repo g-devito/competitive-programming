@@ -1,0 +1,22 @@
+A = [values]
+M = {}
+
+for x in A:
+  if x not in M:
+    M[x] = 1
+  else
+    M[x]++
+
+a = b = c = 0
+for x in M:
+  if x.value <= M.a:
+    c = b
+    b = a
+    a = x.key
+  else if x.value <= M.b:
+    c = b
+    b = x.key
+  else if x.value <= M.c:
+    c = x.key
+
+return a * b * c
